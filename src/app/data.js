@@ -48,11 +48,27 @@ export const experience = [
 
 export const projects = [
   {
-    name: "Split Genie",
-    stack: "LangGraph, React, Postgres",
+    name: "handover.ai",
+    stack: "LangGraph, FastAPI, Spring Boot, React, Postgres",
+    status: "Live",
+    award: "top 10 at a Workday hackathon",
+    href: "https://handoverai.onrender.com",
+    code: "https://github.com/jinxx45/handover-ai",
+    text: "When someone resigns, their know-how usually leaves with them. handover.ai maps what they own across tools like GitHub, Jira and PagerDuty, then a LangGraph agent interviews them only about what no document explains.",
+    points: [
+      "Drafts a handover pack where every fact cites its source, and answers the successor's questions from it.",
+      "Flags approvals and on-call duties that need a new owner before the account is closed.",
+      "Turns the same evidence into a skills list for the replacement and a 90-day onboarding plan.",
+    ],
+    next: "Built in a team of two.",
+  },
+  {
+    name: "Split Rupya",
+    stack: "LangGraph, FastAPI, React, Postgres",
     status: "Live",
     href: "https://split-rupya.onrender.com",
-    text: "A bill-splitting app driven by a LangGraph agent, built mobile-first.",
+    code: "https://github.com/jinxx45/split-genie",
+    text: "Snap a group bill and add a note like \"Ravi doesn't drink\". A LangGraph agent reads the receipt, assigns the items and asks you to check them. Plain, tested Python does the money maths, and you settle up over UPI.",
     next: "In progress: a Spring Boot MCP server so Claude Desktop and Cursor can add expenses and settle up, plus an eval pipeline for the agent.",
   },
   {

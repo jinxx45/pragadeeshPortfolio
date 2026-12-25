@@ -72,17 +72,23 @@ function SkillPanel({ s }) {
   );
 }
 
+function Points({ items }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((p) => (
+        <li key={p} className="pl-4 relative">
+          <span className="absolute left-0 top-[0.72em] h-px w-2 bg-[var(--ash)]" aria-hidden="true" />
+          {p}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function JobPanel({ job }) {
   return (
     <PanelShell kicker={`${job.period}, ${job.place}`} title={job.company} sub={job.role}>
-      <ul className="space-y-3">
-        {job.points.map((p) => (
-          <li key={p} className="pl-4 relative">
-            <span className="absolute left-0 top-[0.72em] h-px w-2 bg-[var(--ash)]" aria-hidden="true" />
-            {p}
-          </li>
-        ))}
-      </ul>
+      <Points items={job.points} />
     </PanelShell>
   );
 }
@@ -93,14 +99,26 @@ function ProjectPanel({ p }) {
       kicker={p.stack}
       title={p.name}
       footer={
-        <a
-          href={p.href}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex rounded-full bg-[var(--bone)] text-black px-4 py-2 text-sm font-medium hover:bg-[var(--signal)] transition-colors"
-        >
-          {p.status === "Live" ? "Open the app" : "View the code"}
-        </a>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={p.href}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex rounded-full bg-[var(--bone)] text-black px-4 py-2 text-sm font-medium hover:bg-[var(--signal)] transition-colors"
+          >
+            {p.status === "Live" ? "Open the app" : "View the code"}
+          </a>
+          {p.code && (
+            <a
+              href={p.code}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex rounded-full border border-[var(--panel-edge)] px-4 py-2 text-sm hover:border-[var(--bone)] transition-colors"
+            >
+              View the code
+            </a>
+          )}
+        </div>
       }
     >
       <p className="flex items-center gap-2 text-sm text-[var(--ash)] mb-4">
@@ -108,9 +126,14 @@ function ProjectPanel({ p }) {
           className={`h-2 w-2 rounded-full ${p.status === "Live" ? "bg-[var(--signal)]" : "border border-[var(--ash)]"}`}
           aria-hidden="true"
         />
-        {p.status}
+        {p.award ? `${p.status}, ${p.award}` : p.status}
       </p>
       <p>{p.text}</p>
+      {p.points && (
+        <div className="mt-4">
+          <Points items={p.points} />
+        </div>
+      )}
       {p.next && <p className="mt-3 text-[var(--ash)]">{p.next}</p>}
     </PanelShell>
   );
