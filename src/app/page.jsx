@@ -98,7 +98,7 @@ function ProjectPanel({ p }) {
     <PanelShell
       kicker={p.stack}
       title={p.name}
-      footer={
+      footer={p.href && (
         <div className="flex flex-wrap gap-2">
           <a
             href={p.href}
@@ -119,11 +119,11 @@ function ProjectPanel({ p }) {
             </a>
           )}
         </div>
-      }
+      )}
     >
       <p className="flex items-center gap-2 text-sm text-[var(--ash)] mb-4">
         <span
-          className={`h-2 w-2 rounded-full ${p.status === "Live" ? "bg-[var(--signal)]" : "border border-[var(--ash)]"}`}
+          className={`h-2 w-2 rounded-full ${p.status !== "In progress" ? "bg-[var(--signal)]" : "border border-[var(--ash)]"}`}
           aria-hidden="true"
         />
         {p.award ? `${p.status}, ${p.award}` : p.status}

@@ -15,7 +15,7 @@ export const experience = [
   {
     company: "Workday",
     role: "SDE 2, Full Stack & AI Engineer",
-    period: "Apr 2026 – now",
+    period: "Apr 2025 – now",
     place: "Chennai",
     points: [
       "Built a LangGraph ReAct agent in Python and FastAPI with RAG over Confluence runbooks (OpenSearch, Claude on AWS Bedrock). It diagnoses issues and runs the documented fix, resolving about half of all support requests with 80% CSAT.",
@@ -27,7 +27,7 @@ export const experience = [
   {
     company: "NIQ",
     role: "Full Stack Developer",
-    period: "Feb 2022 – Mar 2026",
+    period: "Feb 2022 – Mar 2025",
     place: "Chennai",
     points: [
       "Designed REST APIs in Java and Spring Boot that handle 50,000+ requests a minute at 99.8% uptime for 10,000+ users.",
@@ -51,7 +51,7 @@ export const projects = [
     name: "handover.ai",
     stack: "LangGraph, FastAPI, Spring Boot, React, Postgres",
     status: "Live",
-    award: "top 10 at a Workday hackathon",
+    award: "top 10 in the Workday Chennai hackathon",
     href: "https://handoverai.onrender.com",
     code: "https://github.com/jinxx45/handover-ai",
     text: "When someone resigns, their know-how usually leaves with them. handover.ai maps what they own across tools like GitHub, Jira and PagerDuty, then a LangGraph agent interviews them only about what no document explains.",
@@ -61,6 +61,12 @@ export const projects = [
       "Turns the same evidence into a skills list for the replacement and a 90-day onboarding plan.",
     ],
     next: "Built in a team of two.",
+  },
+  {
+    name: "PipeSense",
+    stack: "CI tooling",
+    status: "2nd prize in an org-level Workday hackathon",
+    text: "An intelligent CI tool that re-orders test cases based on the code change, so pipelines fail fast.",
   },
   {
     name: "Split Rupya",
