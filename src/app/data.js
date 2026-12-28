@@ -126,6 +126,17 @@ export const skills = [
   },
 ];
 
+// The terminal at the top of the phone version. "ask" lines are typed out, the rest are replies.
+// Keep each line under about 34 characters so it fits small phones.
+export const terminal = [
+  { ask: true, text: "what do you build?" },
+  { text: "agents that fix things" },
+  { text: "APIs at 50,000+ requests a minute" },
+  { text: "MCP servers with 40+ tools" },
+  { ask: true, text: "what's next?" },
+  { text: "let's talk", signal: true },
+];
+
 export const facts = [
   ["Focus", "AI agents, MCP servers, microservices"],
   ["Stack", "Java, Python, TypeScript, LangGraph"],

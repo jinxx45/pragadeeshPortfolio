@@ -1,40 +1,5 @@
 import { architecture } from "./architecture";
 
-// The support agent in one picture: an issue comes in, the agent reads the runbook, uses tools and fixes it.
-// Flat artwork for phones, in place of the desktop 3D graph. Every point sits on the 20px grid behind it.
-const PATHS = [
-  "M40 80H120V40H180",
-  "M40 80H120V120H180",
-  "M180 40H240V80H320",
-  "M180 120H240V80H320",
-];
-const NODES = [["Issue", 40, 80], ["Runbook", 180, 40], ["Tools", 180, 120], ["Fixed", 320, 80]];
-
-export function FlowArt() {
-  return (
-    <svg viewBox="0 0 360 160" className="h-full w-full" aria-hidden="true">
-      {PATHS.map((d) => (
-        <path key={d} d={d} fill="none" stroke="#5a574d" strokeWidth="1.2" strokeLinejoin="round" />
-      ))}
-      {PATHS.map((d, i) => (
-        <g key={`dot-${d}`} className="flow-dot" opacity="0">
-          <circle r="8" fill="var(--signal)" opacity="0.2" />
-          <circle r="3.5" fill="var(--signal)" />
-          {/* The first pair of dots leaves together, the second pair carries on from there. */}
-          <animateMotion path={d} dur="5s" repeatCount="indefinite" calcMode="linear" keyPoints={i < 2 ? "0;1;1" : "0;0;1;1"} keyTimes={i < 2 ? "0;0.4;1" : "0;0.45;0.85;1"} />
-          <animate attributeName="opacity" dur="5s" repeatCount="indefinite" calcMode="discrete" values={i < 2 ? "1;0;0" : "0;1;0"} keyTimes={i < 2 ? "0;0.4;1" : "0;0.45;0.85"} />
-        </g>
-      ))}
-      {NODES.map(([label, x, y]) => (
-        <g key={label}>
-          <rect x={x - 32} y={y - 15} width="64" height="30" rx="9" fill="var(--ink)" stroke="#5a574d" strokeWidth="1.2" />
-          <text x={x} y={y + 4} textAnchor="middle" fontSize="12" fill="var(--bone)">{label}</text>
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 // A tiny version of each project's real diagram, drawn from the same data.
 export function ProjectThumb({ name }) {
   const view = architecture[name]?.[0];

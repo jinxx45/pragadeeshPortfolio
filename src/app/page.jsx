@@ -7,7 +7,8 @@ import { profile, resume, experience, projects, skills, facts } from "./data";
 import { architecture } from "./architecture";
 import ArchDiagram from "./ArchDiagram";
 import TestReorder from "./TestReorder";
-import { FlowArt, ProjectThumb } from "./Art";
+import { ProjectThumb } from "./Art";
+import Terminal from "./Terminal";
 import ResumeView, { DownloadIcon } from "./Resume";
 
 const AgentGraph = dynamic(() => import("./AgentGraph"), { ssr: false });
@@ -471,10 +472,10 @@ export default function Home() {
         transition={{ duration: 0.6 }}
         className="rule md:grid md:grid-cols-[1.25fr_1fr]"
       >
-        <div className="relative h-44 md:h-auto md:min-h-[26rem] md:order-2 md:border-l border-[var(--panel-edge)] overflow-hidden">
-          <div className="art-grid absolute inset-0" aria-hidden="true" />
+        <div className="relative h-52 md:h-auto md:min-h-[26rem] md:order-2 md:border-l border-[var(--panel-edge)] overflow-hidden">
+          <div className="art-grid hidden md:block absolute inset-0" aria-hidden="true" />
           <div className="md:hidden absolute inset-0">
-            <FlowArt />
+            <Terminal />
           </div>
           <div className="hidden md:block absolute inset-0">{wide && <AgentGraph compact />}</div>
         </div>
