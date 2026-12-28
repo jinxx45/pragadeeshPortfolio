@@ -7,6 +7,7 @@ import { profile, resume, experience, projects, skills, facts } from "./data";
 import { architecture } from "./architecture";
 import ArchDiagram from "./ArchDiagram";
 import TestReorder from "./TestReorder";
+import { FlowArt, ProjectThumb } from "./Art";
 import ResumeView, { DownloadIcon } from "./Resume";
 
 const AgentGraph = dynamic(() => import("./AgentGraph"), { ssr: false });
@@ -359,9 +360,9 @@ function CopyEmail() {
     <button
       type="button"
       onClick={copy}
-      className="rounded-full border border-[var(--panel-edge)] px-4 py-2 text-sm hover:border-[var(--bone)] transition-colors"
+      className="flex-1 md:flex-none h-11 px-5 rounded-full border border-[var(--panel-edge)] text-sm whitespace-nowrap hover:border-[var(--bone)] transition-colors"
     >
-      {copied ? "Email copied" : "Copy email"}
+      {copied ? "Copied" : "Copy email"}
     </button>
   );
 }
@@ -379,14 +380,61 @@ function useWideScreen() {
   return wide;
 }
 
-/* Faint square grid behind the page. Finer lines show through in slowly drifting patches. */
-function GridLines() {
+function Chevron() {
   return (
-    <div className="grid-lines" aria-hidden="true">
-      <div className="grid-fine" />
-      <span className="grid-signal grid-signal-x" />
-      <span className="grid-signal grid-signal-y" />
-    </div>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0 text-[var(--ash)]" aria-hidden="true">
+      <path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+/* Phones: everything in one scroll. Each row opens the same full view as the desktop cards. */
+function MobileSection({ title, rows, onOpen }) {
+  return (
+    <section className="rule" aria-label={title}>
+      <h2 className="title text-[1.6rem] px-4 pt-9 pb-4">{title}</h2>
+      <ul>
+        {rows.map((r) => (
+          <li key={r.key} className="border-t border-[var(--panel-edge)]">
+            <button
+              type="button"
+              onClick={() => onOpen(r.key)}
+              className="w-full flex items-center gap-4 px-4 py-4 text-left active:bg-[var(--panel)] transition-colors"
+            >
+              {r.art}
+              <span className="flex-1 min-w-0">
+                <span className="block text-[16px] font-medium">{r.key}</span>
+                <span className="block text-[14px] leading-snug text-[var(--ash)] mt-0.5">{r.text}</span>
+                {r.note && <span className="block text-[13px] text-[var(--ash)] mt-1">{r.note}</span>}
+              </span>
+              <Chevron />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const mobileSections = [
+  { title: "Projects", rows: projects.map((p) => ({ key: p.name, text: p.short, art: <ProjectThumb name={p.name} /> })) },
+  { title: "Experience", rows: experience.map((j) => ({ key: j.company, text: j.role, note: j.period })) },
+  { title: "Skills", rows: skills.map((k) => ({ key: k.group, text: `${k.items.slice(0, 4).join(", ")} and ${k.items.length - 4} more` })) },
+];
+
+const allPanels = categories.flatMap((c) => c.panels);
+
+function IconLink({ href, label, children }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      className="h-11 w-11 grid place-items-center border-l border-[var(--panel-edge)] text-[var(--ash)] hover:text-[var(--bone)] transition-colors"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{children}</svg>
+    </a>
   );
 }
 
@@ -399,71 +447,87 @@ export default function Home() {
   const [showResume, setShowResume] = useState(false);
   const closeResume = useCallback(() => setShowResume(false), []);
 
+  const [openKey, setOpenKey] = useState(null);
+  const closePanel = useCallback(() => setOpenKey(null), []);
+
   return (
-    <div className="relative isolate">
-    <GridLines />
-    <main className="mx-auto w-full max-w-5xl px-6 pb-16 overflow-x-hidden">
+    <div className="px-3 md:px-6 overflow-x-hidden">
+    <main className="frame mx-auto w-full max-w-5xl">
+      <div className="flex items-stretch justify-between">
+        <span className="px-4 md:px-8 self-center text-[15px] font-medium">Pragadeesh</span>
+        <div className="flex">
+          <IconLink href={profile.github} label="GitHub">
+            <path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.900c-2.900.6-3.500-1.300-3.500-1.300-.5-1.200-1.200-1.500-1.200-1.500-.9-.7.1-.7.1-.7 1 .1 1.600 1.100 1.600 1.100.9 1.600 2.500 1.100 3.100.9.1-.7.4-1.100.7-1.400-2.300-.3-4.800-1.200-4.800-5.200 0-1.100.4-2.100 1.100-2.800-.1-.3-.5-1.300.1-2.800 0 0 .9-.3 2.900 1.100a10 10 0 0 1 5.200 0c2-1.400 2.900-1.100 2.900-1.100.6 1.500.2 2.500.1 2.800.7.7 1.100 1.700 1.100 2.800 0 4-2.500 4.900-4.800 5.200.4.3.7 1 .7 1.900v2.900c0 .3.2.6.7.5A10.500 10.500 0 0 0 12 1.500z" />
+          </IconLink>
+          <IconLink href={profile.linkedin} label="LinkedIn">
+            <path d="M4 9h4v12H4zM6 3a2.300 2.300 0 1 1 0 4.600A2.300 2.300 0 0 1 6 3zM10 9h3.800v1.700c.6-1 1.900-2 3.800-2 3.600 0 4.400 2.300 4.400 5.400V21h-4v-6.100c0-1.500 0-3.100-1.900-3.100s-2.100 1.500-2.100 3V21h-4z" />
+          </IconLink>
+        </div>
+      </div>
+
       <motion.header
-        initial={reduce ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="pt-12 md:pt-20 grid md:grid-cols-[1.4fr_1fr] gap-10 md:gap-16"
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6 }}
+        className="rule md:grid md:grid-cols-[1.25fr_1fr]"
       >
-        <div>
-          <p className="text-[13px] text-[var(--ash)] mb-3">Java Full Stack &amp; AI Engineer</p>
-          <h1 className="title text-[2.3rem] md:text-[3.4rem]">
-            Hey, I&apos;m Pragadeesh. I build AI agents and the software around them.
-          </h1>
-          <p className="mt-5 text-[var(--ash)] max-w-xl">{profile.intro}</p>
+        <div className="relative h-44 md:h-auto md:min-h-[26rem] md:order-2 md:border-l border-[var(--panel-edge)] overflow-hidden">
+          <div className="art-grid absolute inset-0" aria-hidden="true" />
+          <div className="md:hidden absolute inset-0">
+            <FlowArt />
+          </div>
+          <div className="hidden md:block absolute inset-0">{wide && <AgentGraph compact />}</div>
+        </div>
+        <div className="border-t md:border-t-0 border-[var(--panel-edge)] px-4 py-7 md:px-8 md:py-16 md:self-center">
+          <h1 className="title text-[min(2.35rem,9.4vw)] md:text-[3.3rem]">{profile.name}</h1>
+          <p className="mt-2 text-[17px] md:text-[19px]">{profile.headline}</p>
+          <p className="mt-4 text-[var(--ash)] max-w-[34rem]">{profile.intro}</p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <a
-              href={`tel:${profile.phone}`}
-              aria-label={`Call ${profile.phoneLabel}`}
-              className="rounded-full bg-[var(--bone)] text-black px-4 py-2 text-sm font-medium hover:bg-[var(--signal)] transition-colors"
-            >
-              Call me
-            </a>
-            <div className="inline-flex rounded-full border border-[var(--panel-edge)] hover:border-[var(--bone)] transition-colors">
-              <button type="button" onClick={() => setShowResume(true)} className="rounded-l-full pl-4 pr-3 py-2 text-sm">
+            <div className="flex w-full md:w-auto rounded-full bg-[var(--bone)] text-black text-sm font-medium overflow-hidden">
+              <button type="button" onClick={() => setShowResume(true)} className="flex-1 pl-5 pr-4 h-11 hover:bg-[var(--signal)] transition-colors whitespace-nowrap">
                 View resume
               </button>
               <a
                 href={resume.pdf}
                 download
                 aria-label="Download resume as PDF"
-                className="rounded-r-full border-l border-[var(--panel-edge)] pl-2.5 pr-3.5 grid place-items-center hover:text-[var(--signal)] transition-colors"
+                className="shrink-0 border-l border-black/20 pl-3.5 pr-4 grid place-items-center hover:bg-[var(--signal)] transition-colors"
               >
                 <DownloadIcon />
               </a>
             </div>
             <CopyEmail />
-            <a href={profile.github} target="_blank" rel="noreferrer" className="rounded-full border border-[var(--panel-edge)] px-4 py-2 text-sm hover:border-[var(--bone)] transition-colors">
-              GitHub
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer" className="rounded-full border border-[var(--panel-edge)] px-4 py-2 text-sm hover:border-[var(--bone)] transition-colors">
-              LinkedIn
+            <a
+              href={`tel:${profile.phone}`}
+              aria-label={`Call ${profile.phoneLabel}`}
+              className="flex-1 md:flex-none h-11 px-5 grid place-items-center rounded-full border border-[var(--panel-edge)] text-sm hover:border-[var(--bone)] transition-colors"
+            >
+              Call
             </a>
           </div>
         </div>
-        <div className="self-end">
-          <figure className="relative hidden md:block h-80 -mt-10">
-            {wide && <AgentGraph compact />}
-            <figcaption className="absolute bottom-1 inset-x-0 text-right text-[12px] text-[var(--ash)] pointer-events-none">
-              Drag to spin it. Amber dots are tool calls between services.
-            </figcaption>
-          </figure>
-        <dl className="divide-y divide-[var(--panel-edge)] border-y border-[var(--panel-edge)] text-[14px]">
-          {facts.map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-3 py-2.5">
-              <dt className="text-[var(--ash)]">{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-        </div>
       </motion.header>
 
-      <section className="mt-16 md:mt-20" aria-label="Skills, experience and projects">
+      <dl className="rule grid grid-cols-2 md:grid-cols-4 text-[14px]">
+        {facts.map(([k, v], i) => (
+          <div
+            key={k}
+            className={`px-4 md:px-8 py-4 md:py-5 border-[var(--panel-edge)] ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t md:border-t-0" : ""} ${i === 2 ? "md:border-l" : ""}`}
+          >
+            <dt className="text-[13px] text-[var(--ash)]">{k}</dt>
+            <dd className="mt-1 leading-snug">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="md:hidden">
+        {mobileSections.map((m) => (
+          <MobileSection key={m.title} {...m} onOpen={setOpenKey} />
+        ))}
+      </div>
+
+      <section className="rule hidden md:block" aria-label="Skills, experience and projects">
+        <div className="pt-12 pb-14 overflow-hidden">
         <div role="tablist" aria-label="Categories" className="flex justify-center">
           <div className="inline-flex rounded-full border border-[var(--panel-edge)] p-1">
             {categories.map((c, i) => (
@@ -501,11 +565,16 @@ export default function Home() {
             </motion.div>
           </AnimatePresence>
         </div>
+        </div>
       </section>
 
       <AnimatePresence>
-        {showResume && <ExpandedPanel panel={resumePanel} onClose={closeResume} />}
+        {openKey && <ExpandedPanel key="panel" panel={allPanels.find((p) => p.key === openKey)} onClose={closePanel} />}
+        {showResume && <ExpandedPanel key="resume" panel={resumePanel} onClose={closeResume} />}
       </AnimatePresence>
+      <footer className="rule px-4 md:px-8 py-6 text-[14px] text-[var(--ash)]">
+        <a className="link" href={`mailto:${profile.email}`}>{profile.email}</a>
+      </footer>
     </main>
     </div>
   );

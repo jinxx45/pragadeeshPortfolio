@@ -7,8 +7,9 @@ export const profile = {
   phoneLabel: "+91 93849 78015",
   linkedin: "https://www.linkedin.com/in/pragadeeshvarans/",
   github: "https://github.com/jinxx45",
+  headline: "Full stack & AI engineer at Workday",
   intro:
-    "I build agents that do real work. I built a LangGraph support agent that reads runbooks and fixes problems for 5,000+ people, backed by Java and Python microservices.",
+    "I build AI agents and the software around them. My LangGraph support agent resolves about half of all support requests on a platform used by 5,000+ people.",
 };
 
 export const resume = {
@@ -56,6 +57,7 @@ export const experience = [
 export const projects = [
   {
     name: "handover.ai",
+    short: "Captures what someone knows before they leave",
     stack: "LangGraph, FastAPI, Spring Boot, React, Postgres",
     status: "Live",
     award: "top 10 in the Workday Chennai hackathon",
@@ -71,12 +73,14 @@ export const projects = [
   },
   {
     name: "PipeSense",
+    short: "Runs the tests most likely to fail first",
     stack: "CI tooling",
     status: "2nd prize in an org-level Workday hackathon",
     text: "An intelligent CI tool that re-orders test cases based on the code change, so pipelines fail fast.",
   },
   {
     name: "Split Rupya",
+    short: "Splits a group bill from one photo",
     stack: "LangGraph, FastAPI, React, Postgres",
     status: "Live",
     href: "https://split-rupya.onrender.com",
@@ -86,6 +90,7 @@ export const projects = [
   },
   {
     name: "AI Trip Planner",
+    short: "Turns saved places into a day-by-day plan",
     stack: "Java, Spring AI, LangGraph4j, React",
     status: "In progress",
     href: "https://github.com/jinxx45/travel-tracker",
@@ -122,9 +127,8 @@ export const skills = [
 ];
 
 export const facts = [
-  ["Role", "SDE 2, Full Stack & AI Engineer at Workday"],
   ["Focus", "AI agents, MCP servers, microservices"],
-  ["Stack", "Java, Spring Boot, Python, FastAPI, LangGraph, LangSmith, TypeScript, React, Angular"],
+  ["Stack", "Java, Python, TypeScript, LangGraph"],
   ["Experience", "Nearly 5 years"],
   ["Location", "Chennai, India"],
 ];
