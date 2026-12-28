@@ -366,15 +366,42 @@ function CopyEmail() {
   );
 }
 
+// Phones skip the 3D graph entirely, so its code is never downloaded there.
+function useWideScreen() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return wide;
+}
+
+/* Faint square grid behind the page. Finer lines show through in slowly drifting patches. */
+function GridLines() {
+  return (
+    <div className="grid-lines" aria-hidden="true">
+      <div className="grid-fine" />
+      <span className="grid-signal grid-signal-x" />
+      <span className="grid-signal grid-signal-y" />
+    </div>
+  );
+}
+
 const resumePanel = { key: "Resume", wide: true, node: <ResumeView /> };
 
 export default function Home() {
   const reduce = useReducedMotion();
   const [tab, setTab] = useState(0);
+  const wide = useWideScreen();
   const [showResume, setShowResume] = useState(false);
   const closeResume = useCallback(() => setShowResume(false), []);
 
   return (
+    <div className="relative isolate">
+    <GridLines />
     <main className="mx-auto w-full max-w-5xl px-6 pb-16 overflow-x-hidden">
       <motion.header
         initial={reduce ? false : { opacity: 0, y: 12 }}
@@ -419,9 +446,9 @@ export default function Home() {
           </div>
         </div>
         <div className="self-end">
-          <figure className="relative h-64 md:h-80 -mx-6 md:mx-0 mb-8 md:mb-0 md:-mt-10">
-            <AgentGraph compact />
-            <figcaption className="absolute bottom-1 inset-x-6 md:inset-x-0 text-right text-[12px] text-[var(--ash)] pointer-events-none">
+          <figure className="relative hidden md:block h-80 -mt-10">
+            {wide && <AgentGraph compact />}
+            <figcaption className="absolute bottom-1 inset-x-0 text-right text-[12px] text-[var(--ash)] pointer-events-none">
               Drag to spin it. Amber dots are tool calls between services.
             </figcaption>
           </figure>
@@ -480,5 +507,6 @@ export default function Home() {
         {showResume && <ExpandedPanel panel={resumePanel} onClose={closeResume} />}
       </AnimatePresence>
     </main>
+    </div>
   );
 }

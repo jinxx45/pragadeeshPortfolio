@@ -53,6 +53,85 @@ body {
   border-radius: 6px;
 }
 
+/* Background grid: 64px squares, with 12.8px lines inside the lit patches. */
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-image: linear-gradient(to right, rgba(236, 235, 230, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 235, 230, 0.09) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.grid-fine {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, rgba(236, 235, 230, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 235, 230, 0.085) 1px, transparent 1px);
+  background-size: 12.8px 12.8px;
+  -webkit-mask: radial-gradient(closest-side, #000, transparent) 90% 40px / 520px 520px no-repeat,
+    radial-gradient(closest-side, #000, transparent) 0% 620px / 460px 460px no-repeat;
+  mask: radial-gradient(closest-side, #000, transparent) 90% 40px / 520px 520px no-repeat,
+    radial-gradient(closest-side, #000, transparent) 0% 620px / 460px 460px no-repeat;
+  animation: grid-drift 24s ease-in-out infinite alternate;
+}
+
+@keyframes grid-drift {
+  to {
+    -webkit-mask-position: 30% 180px, 80% 480px;
+    mask-position: 30% 180px, 80% 480px;
+  }
+}
+
+/* An amber signal that runs along a grid line now and then. Desktop only: on phones it would cross text. */
+.grid-signal {
+  position: absolute;
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  .grid-signal {
+    display: none;
+  }
+}
+
+.grid-signal-x {
+  top: 64px;
+  left: 0;
+  width: 128px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--signal));
+  animation: signal-x 11s linear 2s infinite;
+}
+
+.grid-signal-y {
+  top: 0;
+  left: 64px;
+  width: 1px;
+  height: 128px;
+  background: linear-gradient(to bottom, transparent, var(--signal));
+  animation: signal-y 13s linear 6s infinite;
+}
+
+@keyframes signal-x {
+  0% { transform: translateX(-128px); opacity: 0.8; }
+  40%, 100% { transform: translateX(100vw); opacity: 0.8; }
+}
+
+@keyframes signal-y {
+  0% { transform: translateY(-128px); opacity: 0.8; }
+  40%, 100% { transform: translateY(1000px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-fine,
+  .grid-signal {
+    animation: none;
+  }
+}
+
 /* Diagram boxes show focus on the box itself, since SVG outlines clip. */
 .arch-node:focus-visible {
   outline: none;
