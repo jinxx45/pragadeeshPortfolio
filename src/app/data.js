@@ -126,7 +126,7 @@ export const skills = [
   },
 ];
 
-// The terminal at the top of the phone version. "ask" lines are typed out, the rest are replies.
+// The terminal at the top of the page. "ask" lines are typed out, the rest are replies.
 // Keep each line under about 34 characters so it fits small phones.
 export const terminal = [
   { ask: true, text: "what do you build?" },

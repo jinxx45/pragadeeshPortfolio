@@ -74,16 +74,6 @@ body {
   pointer-events: none;
 }
 
-/* Square grid for the artwork cell only, faded at the edges. */
-.art-grid {
-  background-image: linear-gradient(to right, rgba(236, 235, 230, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 235, 230, 0.08) 1px, transparent 1px);
-  background-size: 20px 20px;
-  background-position: center;
-  -webkit-mask: radial-gradient(ellipse at center, #000 35%, transparent 80%);
-  mask: radial-gradient(ellipse at center, #000 35%, transparent 80%);
-}
-
 .caret {
   display: inline-block;
   width: 0.55em;

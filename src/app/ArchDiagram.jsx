@@ -65,7 +65,7 @@ function wrap(label) {
 
 /* ---------- Pieces ---------- */
 
-// The amber dot is the same signal as in the graph at the top of the page.
+// An amber dot travels along the active line.
 function Signal({ d, reverse, onArrive }) {
   const path = useRef(null);
   const dot = useRef(null);

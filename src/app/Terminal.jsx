@@ -28,11 +28,11 @@ export default function Terminal() {
   });
 
   return (
-    <div className="h-full px-4 flex flex-col justify-center text-[13px] leading-[1.75rem]" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
+    <div className="h-full px-4 md:px-8 lg:px-10 flex flex-col justify-center text-[13px] leading-7 lg:text-[16px] lg:leading-10" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
       <p className="sr-only">{terminal.map((l) => l.text).join(". ")}</p>
       <div aria-hidden="true">
         {LINES.map((l, i) => (
-          <div key={l.text} className={`h-7 whitespace-nowrap ${l.signal ? "text-[var(--signal)]" : l.ask ? "text-[var(--bone)]" : "text-[var(--ash)]"}`}>
+          <div key={l.text} className={`h-7 lg:h-10 whitespace-nowrap ${l.signal ? "text-[var(--signal)]" : l.ask ? "text-[var(--bone)]" : "text-[var(--ash)]"}`}>
             {l.ask && i <= current && <span className="text-[var(--signal)]">&gt; </span>}
             {l.text.slice(0, Math.max(0, tick - l.start))}
             {i === current && <span className="caret" />}

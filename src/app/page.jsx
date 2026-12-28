@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { profile, resume, experience, projects, skills, facts } from "./data";
 import { architecture } from "./architecture";
@@ -10,8 +9,6 @@ import TestReorder from "./TestReorder";
 import { ProjectThumb } from "./Art";
 import Terminal from "./Terminal";
 import ResumeView, { DownloadIcon } from "./Resume";
-
-const AgentGraph = dynamic(() => import("./AgentGraph"), { ssr: false });
 
 /* ---------- Panel contents ---------- */
 
@@ -368,19 +365,6 @@ function CopyEmail() {
   );
 }
 
-// Phones skip the 3D graph entirely, so its code is never downloaded there.
-function useWideScreen() {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const update = () => setWide(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return wide;
-}
-
 function Chevron() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0 text-[var(--ash)]" aria-hidden="true">
@@ -444,7 +428,6 @@ const resumePanel = { key: "Resume", wide: true, node: <ResumeView /> };
 export default function Home() {
   const reduce = useReducedMotion();
   const [tab, setTab] = useState(0);
-  const wide = useWideScreen();
   const [showResume, setShowResume] = useState(false);
   const closeResume = useCallback(() => setShowResume(false), []);
 
@@ -470,16 +453,12 @@ export default function Home() {
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6 }}
-        className="rule md:grid md:grid-cols-[1.25fr_1fr]"
+        className="rule lg:grid lg:grid-cols-[1.25fr_1fr]"
       >
-        <div className="relative h-52 md:h-auto md:min-h-[26rem] md:order-2 md:border-l border-[var(--panel-edge)] overflow-hidden">
-          <div className="art-grid hidden md:block absolute inset-0" aria-hidden="true" />
-          <div className="md:hidden absolute inset-0">
-            <Terminal />
-          </div>
-          <div className="hidden md:block absolute inset-0">{wide && <AgentGraph compact />}</div>
+        <div className="relative h-52 lg:h-auto lg:min-h-[26rem] lg:order-2 lg:border-l border-[var(--panel-edge)] overflow-hidden">
+          <Terminal />
         </div>
-        <div className="border-t md:border-t-0 border-[var(--panel-edge)] px-4 py-7 md:px-8 md:py-16 md:self-center">
+        <div className="border-t lg:border-t-0 border-[var(--panel-edge)] px-4 py-7 md:px-8 md:py-10 lg:py-16 lg:self-center">
           <h1 className="title text-[min(2.35rem,9.4vw)] md:text-[3.3rem]">{profile.name}</h1>
           <p className="mt-2 text-[17px] md:text-[19px]">{profile.headline}</p>
           <p className="mt-4 text-[var(--ash)] max-w-[34rem]">{profile.intro}</p>
