@@ -11,6 +11,13 @@ export const profile = {
     "I build agents that do real work. I built a LangGraph support agent that reads runbooks and fixes problems for 5,000+ people, backed by Java and Python microservices.",
 };
 
+export const resume = {
+  pdf: "/resume/Pragadeeshvaran_S_Resume.pdf",
+  pages: ["/resume/page-1.webp", "/resume/page-2.webp"],
+  width: 1408,
+  height: 1991,
+};
+
 export const experience = [
   {
     company: "Workday",

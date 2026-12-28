@@ -1,0 +1,126 @@
+// Diagram data. Positions are [column, row] on a grid, one set for wide screens (d)
+// and one for phones (m). Fractions are fine. Edges are drawn from these positions.
+// `planned` nodes are drawn dashed; `waits` marks a step that pauses for a person.
+
+export const architecture = {
+  "handover.ai": [
+    {
+      name: "System",
+      nodes: [
+        { id: "hr", label: "HR system", sub: "Sends the event", d: [0, 0.5], m: [0, 0], about: "Workday or any other HR system. It only has to send one person.departed event." },
+        { id: "ui", label: "Web app", sub: "React, TypeScript", d: [0, 1.5], m: [2, 0], about: "Where the leaver answers, the manager approves and the successor asks questions." },
+        { id: "be", label: "Case service", sub: "Java, Spring Boot", d: [1, 1], m: [1, 1], about: "The system of record. It owns cases, evidence, answers and approvals, and is the only service the web app talks to." },
+        { id: "cn", label: "Connectors", sub: "GitHub, Jira, 4 more", d: [1, 0], m: [0, 1], about: "GitHub, Jira, Confluence, Drive, Calendar and PagerDuty behind one interface, so adding a tool never touches the core." },
+        { id: "ag", label: "Interview agent", sub: "Python, LangGraph", d: [2, 1], m: [1, 2], about: "Scores risk, runs the interview, drafts the pack and answers questions from it." },
+        { id: "llm", label: "LLM", sub: "Writes and drafts", d: [3, 1], m: [2, 2], about: "Writes the questions and the pack. It doesn't score risk, so every score can be explained." },
+        { id: "db", label: "Postgres", sub: "Neon", d: [1.5, 2], m: [0, 2], about: "Stores cases and evidence for the case service, and paused interviews for the agent." },
+      ],
+      edges: [["hr", "be"], ["ui", "be"], ["be", "cn"], ["be", "ag"], ["ag", "llm"], ["be", "db"], ["ag", "db"]],
+      steps: [
+        { edge: ["hr", "be"], text: "Someone resigns. The HR system sends an event and a case opens." },
+        { edge: ["be", "cn"], text: "Connectors find what they own: repos, approvals, on-call duties, meetings, files." },
+        { edge: ["be", "ag"], text: "The agent scores each item for risk and queues up to six topics, riskiest first." },
+        { edge: ["ag", "llm"], text: "The LLM writes one question at a time, using the evidence already found." },
+        { edge: ["ag", "db"], text: "The agent saves its place and pauses. The answer can come days later." },
+        { edge: ["ui", "be"], text: "The leaver answers in the web app, and the interview picks up where it stopped." },
+        { edge: ["ag", "be"], text: "The agent drafts the handover pack. Every fact cites its source." },
+        { edge: ["be", "ui"], text: "The successor asks questions and gets cited answers, or is told it isn't covered." },
+      ],
+    },
+    {
+      name: "Agent graph",
+      arrows: true,
+      nodes: [
+        { id: "analyze", label: "Analyze", sub: "Risk rules, no LLM", d: [0, 0], m: [0, 0], about: "Scores each item on missing docs, recent activity, ownership share and duties that end with the account." },
+        { id: "plan", label: "Plan", sub: "Up to 6 topics", d: [1, 0], m: [1, 0], about: "Queues items with a risk of 0.5 or more, riskiest first." },
+        { id: "ask", label: "Write question", sub: "LLM", d: [2, 0], m: [2, 0], about: "A separate step from waiting, so resuming never pays for the same LLM call twice." },
+        { id: "wait", label: "Wait for answer", sub: "Pauses for a person", waits: true, d: [3, 0], m: [2, 1], about: "LangGraph's interrupt() saves a checkpoint and stops until the leaver replies." },
+        { id: "record", label: "Record answer", sub: "One follow-up", d: [2.5, 1], m: [1, 1], about: "Saves the answer, and asks one follow-up if it was vague." },
+        { id: "draft", label: "Draft pack", sub: "Citations checked", d: [1, 1], m: [0, 1], about: "Writes eight sections and checks each citation against real evidence ids." },
+      ],
+      edges: [["analyze", "plan"], ["plan", "ask"], ["ask", "wait"], ["wait", "record", 30, 24], ["record", "ask", -24, -30], ["record", "draft"], ["plan", "draft"]],
+      steps: [
+        { edge: ["analyze", "plan"], text: "Plain rules score the risk of every item the person owns." },
+        { edge: ["plan", "ask"], text: "Risky items with no good docs go into the interview queue." },
+        { edge: ["ask", "wait"], text: "One question goes out, then the graph pauses and saves its state." },
+        { edge: ["wait", "record"], text: "The reply arrives hours or days later and the graph resumes." },
+        { edge: ["record", "ask"], text: "It loops back for a follow-up or the next topic." },
+        { edge: ["record", "draft"], text: "When the queue is empty, it drafts the pack." },
+      ],
+    },
+  ],
+  "Split Rupya": [
+    {
+      name: "System",
+      nodes: [
+        { id: "web", label: "Web app", sub: "React, TypeScript", d: [0, 1], m: [0.3, 0], about: "Built for phones. Take a photo, add a note, check the split." },
+        { id: "upi", label: "UPI app", sub: "Settles the bill", d: [0, 2], m: [1.7, 0], about: "The app builds a UPI payment link with the right person and amount." },
+        { id: "mcp", label: "MCP server", sub: "Spring Boot, planned", planned: true, d: [1, 0], m: [1.7, 1], about: "In progress. It will let Claude Desktop and Cursor add expenses and settle up." },
+        { id: "api", label: "API", sub: "Python, FastAPI", d: [1, 1], m: [0.3, 1], about: "Serves the web app and handles sign-in, groups, photos and limits." },
+        { id: "agent", label: "Split agent", sub: "LangGraph", d: [2, 1], m: [0.3, 2], about: "Runs the split from photo to payments, and stops for your OK along the way." },
+        { id: "gem", label: "Gemini", sub: "Reads receipt and note", d: [3, 0.5], m: [0.3, 3], about: "Turns the photo and the note into structured data. It never does the maths." },
+        { id: "money", label: "Money maths", sub: "Plain, tested Python", d: [3, 1.5], m: [1.7, 3], about: "Works in whole paise, so nothing is lost to rounding." },
+        { id: "db", label: "Postgres", sub: "Neon", d: [1.5, 2], m: [1.7, 2], about: "Stores groups and expenses, plus the state of splits waiting for an answer." },
+      ],
+      edges: [["web", "api"], ["web", "upi"], ["mcp", "api"], ["api", "agent"], ["agent", "gem"], ["agent", "money"], ["api", "db"], ["agent", "db"]],
+      steps: [
+        { edge: ["web", "api"], text: "You send a photo of the bill and a note like \"Ravi doesn't drink\"." },
+        { edge: ["api", "agent"], text: "The API starts the agent for this bill." },
+        { edge: ["agent", "gem"], text: "Gemini reads the items. If they don't add up to the total, it reads again." },
+        { edge: ["agent", "db"], text: "The agent saves its place and waits while you check who had what." },
+        { edge: ["agent", "money"], text: "Plain Python works out each share and the shortest list of payments." },
+        { edge: ["api", "web"], text: "You approve the split, or say what's wrong and it recalculates." },
+        { edge: ["web", "upi"], text: "Everyone settles up over UPI." },
+      ],
+    },
+    {
+      name: "Agent graph",
+      arrows: true,
+      nodes: [
+        { id: "read", label: "Read receipt", sub: "Gemini, 2 retries", d: [0, 0], m: [0, 0], about: "Reads every line, then checks that the items add up to the printed total." },
+        { id: "confirm", label: "Confirm items", sub: "Pauses for a person", waits: true, d: [1, 0], m: [1, 0], about: "You fix anything it misread before money is involved." },
+        { id: "assign", label: "Assign items", sub: "Gemini", d: [2, 0], m: [2, 0], about: "Uses your note to suggest who had what." },
+        { id: "review", label: "Review", sub: "Pauses for a person", waits: true, d: [3, 0], m: [2, 1], about: "Asks again until every item has someone." },
+        { id: "payer", label: "Who paid?", sub: "Pauses for a person", waits: true, d: [3, 1], m: [1, 1], about: "One person or several. More receipts go back to the start." },
+        { id: "shares", label: "Work out shares", sub: "Plain Python", d: [2, 1], m: [1, 2], about: "Splits items, tax and service charge in whole paise." },
+        { id: "settle", label: "Settle", sub: "Plain Python", d: [1, 1], m: [2, 2], about: "Turns balances into a short list of payments." },
+        { id: "approve", label: "Approve", sub: "Pauses for a person", waits: true, d: [0, 1], m: [2, 3], about: "Nothing is final until you say so." },
+        { id: "fix", label: "Apply correction", sub: "Gemini", d: [1, 2], m: [1, 3], about: "Turns a note like \"Priya had the brownie\" into a specific change." },
+      ],
+      edges: [["read", "confirm"], ["confirm", "assign"], ["assign", "review"], ["review", "payer"], ["payer", "shares"], ["shares", "settle"], ["settle", "approve"], ["approve", "fix"], ["fix", "shares"]],
+      steps: [
+        { edge: ["read", "confirm"], text: "The receipt is read and the total is checked. Then it pauses for you." },
+        { edge: ["confirm", "assign"], text: "Your note decides who gets which item." },
+        { edge: ["assign", "review"], text: "You review the suggestions. Unclear items come back as questions." },
+        { edge: ["review", "payer"], text: "It asks who paid." },
+        { edge: ["payer", "shares"], text: "From here the maths is plain Python, not AI." },
+        { edge: ["shares", "settle"], text: "Balances become a short list of payments." },
+        { edge: ["settle", "approve"], text: "You approve the result, or write what's wrong." },
+        { edge: ["approve", "fix"], text: "A rejection becomes a specific correction." },
+        { edge: ["fix", "shares"], text: "The shares are worked out again." },
+      ],
+    },
+  ],
+  "AI Trip Planner": [
+    {
+      name: "System",
+      nodes: [
+        { id: "web", label: "Web app", sub: "React, Google Maps", d: [0, 1], m: [0.3, 0], about: "Shows your saved places on a map." },
+        { id: "api", label: "API", sub: "Java, Spring Boot", d: [1, 1], m: [0.3, 1], about: "Saves and returns places." },
+        { id: "db", label: "MongoDB", sub: "Saved places", d: [1, 2], m: [1.7, 1], about: "Holds each place with its location, rating and type." },
+        { id: "agent", label: "Planner agent", sub: "LangGraph4j, planned", planned: true, d: [2, 1], m: [0.3, 2], about: "Will turn saved places into a day-by-day plan, using Spring AI." },
+        { id: "tools", label: "Maps and weather", sub: "Tools, planned", planned: true, d: [3, 0.5], m: [0.3, 3], about: "Will give the agent real distances and forecasts." },
+        { id: "llm", label: "LLM", sub: "Planned", planned: true, d: [3, 1.5], m: [1.7, 3], about: "Will write the plan from the places and tool results." },
+      ],
+      edges: [["web", "api"], ["api", "db"], ["api", "agent"], ["agent", "tools"], ["agent", "llm"]],
+      steps: [
+        { edge: ["web", "api"], text: "Working today: save places and see them on a map." },
+        { edge: ["api", "db"], text: "Working today: places are stored in MongoDB." },
+        { edge: ["api", "agent"], text: "Planned: the agent takes your saved places and starts a trip." },
+        { edge: ["agent", "tools"], text: "Planned: it checks distances and weather." },
+        { edge: ["agent", "llm"], text: "Planned: it writes a day-by-day itinerary." },
+        { edge: ["api", "web"], text: "Planned: you edit and approve the trip before anything is saved." },
+      ],
+    },
+  ],
+};

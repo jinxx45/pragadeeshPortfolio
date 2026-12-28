@@ -3,7 +3,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { profile, experience, projects, skills, facts } from "./data";
+import { profile, resume, experience, projects, skills, facts } from "./data";
+import { architecture } from "./architecture";
+import ArchDiagram from "./ArchDiagram";
+import TestReorder from "./TestReorder";
+import ResumeView, { DownloadIcon } from "./Resume";
 
 const AgentGraph = dynamic(() => import("./AgentGraph"), { ssr: false });
 
@@ -20,7 +24,7 @@ function ExpandIcon() {
   );
 }
 
-function PanelShell({ kicker, title, sub, children, footer }) {
+function PanelShell({ kicker, title, sub, children, footer, more = "Read more" }) {
   const { full, onExpand } = useContext(PanelMode);
   return (
     <div className={`flex flex-col ${full ? "" : "h-full"} p-6 md:p-7`}>
@@ -49,7 +53,7 @@ function PanelShell({ kicker, title, sub, children, footer }) {
       </div>
       {!full && onExpand && (
         <button type="button" onClick={onExpand} className="mt-3 self-start text-sm link text-[var(--ash)]">
-          Read more
+          {more}
         </button>
       )}
       {footer && <div className="pt-5">{footer}</div>}
@@ -94,9 +98,12 @@ function JobPanel({ job }) {
 }
 
 function ProjectPanel({ p }) {
+  const { full } = useContext(PanelMode);
+  const views = architecture[p.name];
   return (
     <PanelShell
       kicker={p.stack}
+      more="See how it works"
       title={p.name}
       footer={p.href && (
         <div className="flex flex-wrap gap-2">
@@ -128,13 +135,16 @@ function ProjectPanel({ p }) {
         />
         {p.award ? `${p.status}, ${p.award}` : p.status}
       </p>
-      <p>{p.text}</p>
+      <p className="max-w-2xl">{p.text}</p>
       {p.points && (
-        <div className="mt-4">
+        <div className="mt-4 max-w-2xl">
           <Points items={p.points} />
         </div>
       )}
-      {p.next && <p className="mt-3 text-[var(--ash)]">{p.next}</p>}
+      {p.next && <p className="mt-3 max-w-2xl text-[var(--ash)]">{p.next}</p>}
+      {/* Only in the full view: the cards are too small and swipe sideways. */}
+      {full && views && <ArchDiagram project={p.name} views={views} />}
+      {full && p.name === "PipeSense" && <TestReorder />}
     </PanelShell>
   );
 }
@@ -142,7 +152,7 @@ function ProjectPanel({ p }) {
 const categories = [
   { name: "Skills", panels: skills.map((s) => ({ key: s.group, node: <SkillPanel s={s} /> })) },
   { name: "Experience", panels: experience.map((j) => ({ key: j.company, node: <JobPanel job={j} /> })) },
-  { name: "Projects", panels: projects.map((p) => ({ key: p.name, node: <ProjectPanel p={p} /> })) },
+  { name: "Projects", panels: projects.map((p) => ({ key: p.name, wide: Boolean(architecture[p.name]), node: <ProjectPanel p={p} /> })) },
 ];
 
 /* ---------- Swipeable deck ---------- */
@@ -195,7 +205,7 @@ function ExpandedPanel({ panel, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label={panel.key}
-        className="relative h-full w-full md:h-auto md:max-h-[86vh] md:max-w-2xl overflow-y-auto overscroll-contain bg-[var(--panel)] md:rounded-[26px] md:border md:border-[var(--panel-edge)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+        className={`relative h-full w-full md:h-auto md:max-h-[86vh] ${panel.wide ? "md:max-w-4xl" : "md:max-w-2xl"} overflow-y-auto overscroll-contain bg-[var(--panel)] md:rounded-[26px] md:border md:border-[var(--panel-edge)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]`}
         initial={reduce ? false : { y: 40, scale: 0.97, opacity: 0 }}
         animate={{ y: 0, scale: 1, opacity: 1 }}
         exit={reduce ? undefined : { y: 30, scale: 0.98, opacity: 0 }}
@@ -356,9 +366,13 @@ function CopyEmail() {
   );
 }
 
+const resumePanel = { key: "Resume", wide: true, node: <ResumeView /> };
+
 export default function Home() {
   const reduce = useReducedMotion();
   const [tab, setTab] = useState(0);
+  const [showResume, setShowResume] = useState(false);
+  const closeResume = useCallback(() => setShowResume(false), []);
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 pb-16 overflow-x-hidden">
@@ -382,6 +396,19 @@ export default function Home() {
             >
               Call me
             </a>
+            <div className="inline-flex rounded-full border border-[var(--panel-edge)] hover:border-[var(--bone)] transition-colors">
+              <button type="button" onClick={() => setShowResume(true)} className="rounded-l-full pl-4 pr-3 py-2 text-sm">
+                View resume
+              </button>
+              <a
+                href={resume.pdf}
+                download
+                aria-label="Download resume as PDF"
+                className="rounded-r-full border-l border-[var(--panel-edge)] pl-2.5 pr-3.5 grid place-items-center hover:text-[var(--signal)] transition-colors"
+              >
+                <DownloadIcon />
+              </a>
+            </div>
             <CopyEmail />
             <a href={profile.github} target="_blank" rel="noreferrer" className="rounded-full border border-[var(--panel-edge)] px-4 py-2 text-sm hover:border-[var(--bone)] transition-colors">
               GitHub
@@ -448,6 +475,10 @@ export default function Home() {
           </AnimatePresence>
         </div>
       </section>
+
+      <AnimatePresence>
+        {showResume && <ExpandedPanel panel={resumePanel} onClose={closeResume} />}
+      </AnimatePresence>
     </main>
   );
 }

@@ -53,6 +53,16 @@ body {
   border-radius: 6px;
 }
 
+/* Diagram boxes show focus on the box itself, since SVG outlines clip. */
+.arch-node:focus-visible {
+  outline: none;
+}
+
+.arch-node:hover rect:first-of-type,
+.arch-node:focus-visible rect:first-of-type {
+  stroke: var(--bone);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
